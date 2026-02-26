@@ -4,7 +4,7 @@ import app from './app';
 import { sequelize } from './db';
 import { startExpireAccrualsWorker } from './queue';
 
-const port = Number(process.env.PORT || 3000);
+const port = Number(process.env.PORT || 3099);
 
 async function startServer(): Promise<void> {
   try {

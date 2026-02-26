@@ -7,8 +7,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "migrate": "sequelize-cli db:migrate --migrations-path migrations --url \"$DATABASE_URL\"",
-    "test": "jest --runInBand",
-    "test:watch": "jest --watch"
+    "test": "jest --runInBand --config jest.config.cjs",
+    "test:watch": "jest --watch --config jest.config.cjs"
   },
   "dependencies": {
     "bullmq": "^5.17.10",
