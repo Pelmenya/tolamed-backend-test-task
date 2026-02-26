@@ -23,9 +23,16 @@ export async function spendUserBonus(
       throw createAppError('amount must be a positive integer', 400);
     }
 
-    await spendBonus(req.params.id, amount);
+    // Idempotency-Key header takes priority over body.requestId
+    const requestId = (req.headers['idempotency-key'] as string) || req.body?.requestId;
 
-    res.json({ success: true });
+    if (!requestId || typeof requestId !== 'string') {
+      throw createAppError('requestId is required (body.requestId or Idempotency-Key header)', 400);
+    }
+
+    const result = await spendBonus(req.params.id, amount, requestId);
+
+    res.json(result);
   } catch (error) {
     next(error);
   }
@@ -37,9 +44,15 @@ export async function enqueueExpireAccrualsJob(
   next: NextFunction,
 ): Promise<void> {
   try {
-    await bonusQueue.add('expireAccruals', {
-      createdAt: new Date().toISOString(),
-    });
+    await bonusQueue.add(
+      'expireAccruals',
+      { createdAt: new Date().toISOString() },
+      {
+        jobId: 'expire-accruals',
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 1000 },
+      },
+    );
 
     res.json({ queued: true });
   } catch (error) {
